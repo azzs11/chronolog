@@ -295,6 +295,10 @@ seen while developing (like the story checker's dev seeds) are kept apart from t
 - **The faces** need no training and tie RootRank at AC@3 (−0.3 points, −6.7 to +6.3) but trail at AC@1 (26.2% vs
   37.2%). The broken service looks unwell within 5 minutes in 48% of incidents; 4% of services look unwell before
   anything broke.
+- **Label-free outlier detection gets close:** an Isolation Forest that just asks "which service is the odd one
+  out in this incident" reaches 51.1% AC@3 vs RootRank's 52.6% (paired difference +1.6 points, −6.4 to +8.2, a
+  tie), but trails at AC@1 (27.7% vs 37.2%); LOF reaches 41.9% only once k is tuned, and 24.5% at its default
+  ([RESULTS-unsupervised.md](bench/results/RESULTS-unsupervised.md), `uv run bench unsupervised`).
 - **The service map can be learned from logs, unevenly:** "A's logs name B" has 93% edge precision on Sock Shop and
   2% on Online Boutique, whose logs never name other services ([RESULTS-graph.md](bench/results/RESULTS-graph.md)).
 - **The old engine's score hurts RootRank** when added as a feature (49.1% vs 52.6% AC@3).
