@@ -9,7 +9,12 @@ LABELS = {
     "random": "Random (5 seeds)", "first_error": "First error",
     "most_frequent_error": "Most frequent error", "chronolog_h": "ChronoLog-H (hand rules)",
     "rootrank": "**RootRank** (LightGBM lambdarank)",
+    "lof_default": "LOF, k = 20 (default, no labels)",
+    "lof_cv": "LOF, k chosen on training folds",
+    "iforest": "Isolation Forest (defaults, no labels)",
 }  # fmt: skip
+# Unsupervised baselines from `bench unsupervised` (lof.py); shown when that result exists.
+UNSUPERVISED = ("lof_default", "lof_cv", "iforest")
 VARIANTS = {
     "service": "Unseen root service (headline)",
     "system": "Unseen system (leave one system out)",
@@ -49,13 +54,23 @@ def baseline_row(cases: list[dict], method: str) -> dict[str, str]:
 
 
 def difference_table(
-    cases: list[dict], ranks_by_seed: dict[str, list[int | None]], groups: list[str]
+    cases: list[dict],
+    ranks_by_seed: dict[str, list[int | None]],
+    groups: list[str],
+    others: dict[str, dict[str, list[int | None]]] | None = None,
 ) -> str:
     """AC@3 of RootRank minus each baseline, with a paired cluster-bootstrap interval."""
     rootrank = np.array([_hits(r, 3) for r in ranks_by_seed.values()]).mean(axis=0)
     rows = ["| RootRank minus | AC@3 difference | 95% interval |", "|---|---|---|"]
     for method in ("first_error", "most_frequent_error", "chronolog_h"):
         other = _hits([c["methods"][method]["rank"] for c in cases], 3)
+        low, high = paired_difference_ci(rootrank, other, groups)
+        diff = rootrank.mean() - other.mean()
+        rows.append(
+            f"| {LABELS[method]} | {100 * diff:+.1f} pts | {100 * low:+.1f} to {100 * high:+.1f} |"
+        )
+    for method, other_ranks in (others or {}).items():
+        other = np.array([_hits(r, 3) for r in other_ranks.values()]).mean(axis=0)
         low, high = paired_difference_ci(rootrank, other, groups)
         diff = rootrank.mean() - other.mean()
         rows.append(
@@ -70,7 +85,7 @@ def _table(rows: dict[str, dict[str, str]]) -> str:
     return "\n".join(out)
 
 
-def render_rootrank_report(result: dict, rcaeval: dict) -> str:
+def render_rootrank_report(result: dict, rcaeval: dict, unsupervised: dict | None = None) -> str:
     by_id = {c["case_id"]: c for c in rcaeval["cases"]}
     parts = [
         "# ChronoBench: RootRank results\n",
@@ -94,10 +109,15 @@ def render_rootrank_report(result: dict, rcaeval: dict) -> str:
         rows = {m: baseline_row(cases, m) for m in BASELINES}
         groups = [group_of(i) for i in ids]
         rows["rootrank"] = rootrank_row(result[kind]["ranks_by_seed"], groups)
+        others = {}
+        if unsupervised is not None:
+            assert unsupervised["lof_cv"][kind]["case_ids"] == ids, "same cases as RootRank"
+            others = {m: unsupervised[m][kind]["ranks_by_seed"] for m in UNSUPERVISED}
+            rows.update({m: rootrank_row(r, groups) for m, r in others.items()})
         parts += [f"## {title}: {len(ids)} cases\n", _table(rows) + "\n"]
         parts += [
             "Paired difference on the same cases (an interval that excludes 0 means RootRank is better):\n",
-            difference_table(cases, result[kind]["ranks_by_seed"], groups) + "\n",
+            difference_table(cases, result[kind]["ranks_by_seed"], groups, others) + "\n",
         ]
     top = sorted(result["importance"].items(), key=lambda kv: -kv[1])[:8]
     parts += ["## Most used features (share of split gain, frozen-split models)\n"]

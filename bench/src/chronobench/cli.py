@@ -21,6 +21,8 @@ from .download import download_cases
 from .evaluate import DEFAULT_WORKERS, build_results, evaluate_cases
 from .facts import write_facts
 from .hscores import compute_hscores, load_hscores
+from .lof import head_to_head, run_unsupervised
+from .lof_report import render_unsupervised_report
 from .moodeval import compute_moods, evaluate_moods
 from .moods_report import render_moods_report
 from .playground import render_playground_report, run_playground
@@ -153,9 +155,32 @@ def _cmd_rootrank(args: argparse.Namespace) -> None:
     result = run_rootrank(feature_table(cases, args.workers))
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / "rootrank.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
-    rcaeval = json.loads(_results_json("full").read_text())
-    (RESULTS_DIR / "RESULTS-rootrank.md").write_text(render_rootrank_report(result, rcaeval))
+    _write_rootrank_report(result)
     print(f"RootRank done in {time.perf_counter() - started:.0f}s")
+
+
+def _write_rootrank_report(result: dict) -> None:
+    """RESULTS-rootrank.md, with the unsupervised baselines' rows once `bench unsupervised` ran."""
+    rcaeval = json.loads(_results_json("full").read_text())
+    path = RESULTS_DIR / "unsupervised.json"
+    unsupervised = json.loads(path.read_text()) if path.exists() else None
+    text = render_rootrank_report(result, rcaeval, unsupervised)
+    (RESULTS_DIR / "RESULTS-rootrank.md").write_text(text)
+
+
+def _cmd_unsupervised(args: argparse.Namespace) -> None:
+    started = time.perf_counter()
+    table = feature_table(load_subset("full"), args.workers)
+    rootrank = json.loads((RESULTS_DIR / "rootrank.json").read_text())
+    result = run_unsupervised(table)
+    result["head_to_head"] = head_to_head(result, rootrank, table)
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
+    (RESULTS_DIR / "unsupervised.json").write_text(text)
+    rcaeval = json.loads(_results_json("full").read_text())
+    report = render_unsupervised_report(result, rootrank, rcaeval)
+    (RESULTS_DIR / "RESULTS-unsupervised.md").write_text(report)
+    _write_rootrank_report(rootrank)
+    print(f"Unsupervised baselines done in {time.perf_counter() - started:.0f}s")
 
 
 def _cmd_hscores(args: argparse.Namespace) -> None:
@@ -371,6 +396,10 @@ def main() -> None:
     rootrank = sub.add_parser("rootrank", help="train and evaluate RootRank on the full subset")
     rootrank.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
     rootrank.set_defaults(func=_cmd_rootrank)
+
+    unsupervised = sub.add_parser("unsupervised", help="LOF and Isolation Forest baselines")
+    unsupervised.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
+    unsupervised.set_defaults(func=_cmd_unsupervised)
 
     hscores = sub.add_parser("hscores", help="cache ChronoLog-H per-service scores for all cases")
     hscores.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
