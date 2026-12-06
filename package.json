@@ -18,7 +18,7 @@
     "build:demo": "npm run build:demo -w chronolog-web"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.0.0"
+    "@biomejs/biome": "^2.6.10"
   },
   "overrides": {
     "ws": "^8.23.1"
