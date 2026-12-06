@@ -17,6 +17,9 @@ Does a learned ranker beat the hand-written rules (ChronoLog-H) and the trivial 
 | Most frequent error | 2.8% (1-6) | 25.3% (14-39) | 47.9% (29-67) |
 | ChronoLog-H (hand rules) | 7.8% (3-14) | 26.5% (14-40) | 47.6% (28-68) |
 | **RootRank** (LightGBM lambdarank) | 37.2% ± 1.7 (27-47) | 52.6% ± 1.9 (43-61) | 67.7% ± 1.4 (58-76) |
+| LOF, k = 20 (default, no labels) | 5.6% ± 0.0 (3-9) | 24.5% ± 0.0 (15-33) | 37.6% ± 0.0 (26-47) |
+| LOF, k chosen on training folds | 28.5% ± 0.7 (16-43) | 41.9% ± 1.0 (29-56) | 51.1% ± 1.6 (37-65) |
+| Isolation Forest (defaults, no labels) | 27.7% ± 0.9 (14-44) | 51.1% ± 0.6 (39-63) | 66.0% ± 0.8 (56-76) |
 
 Paired difference on the same cases (an interval that excludes 0 means RootRank is better):
 
@@ -25,6 +28,9 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 | First error | +24.5 pts | +10.6 to +36.6 |
 | Most frequent error | +27.3 pts | +13.6 to +38.7 |
 | ChronoLog-H (hand rules) | +26.2 pts | +10.5 to +40.3 |
+| LOF, k = 20 (default, no labels) | +28.1 pts | +16.7 to +39.8 |
+| LOF, k chosen on training folds | +10.8 pts | -0.3 to +23.4 |
+| Isolation Forest (defaults, no labels) | +1.6 pts | -6.4 to +8.2 |
 
 ## Unseen system (leave one system out): 359 cases
 
@@ -35,6 +41,9 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 | Most frequent error | 2.8% (1-6) | 25.3% (14-39) | 47.9% (29-67) |
 | ChronoLog-H (hand rules) | 7.8% (3-14) | 26.5% (14-40) | 47.6% (28-68) |
 | **RootRank** (LightGBM lambdarank) | 38.2% ± 1.6 (25-50) | 53.5% ± 1.3 (39-67) | 64.9% ± 1.0 (53-76) |
+| LOF, k = 20 (default, no labels) | 5.6% ± 0.0 (3-9) | 24.5% ± 0.0 (15-33) | 37.6% ± 0.0 (26-47) |
+| LOF, k chosen on training folds | 29.8% ± 0.0 (17-45) | 42.6% ± 0.0 (30-56) | 52.1% ± 0.0 (38-66) |
+| Isolation Forest (defaults, no labels) | 27.7% ± 0.9 (14-44) | 51.1% ± 0.6 (39-63) | 66.0% ± 0.8 (56-76) |
 
 Paired difference on the same cases (an interval that excludes 0 means RootRank is better):
 
@@ -43,6 +52,9 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 | First error | +25.4 pts | +11.5 to +37.1 |
 | Most frequent error | +28.2 pts | +13.4 to +39.8 |
 | ChronoLog-H (hand rules) | +27.1 pts | +6.9 to +45.6 |
+| LOF, k = 20 (default, no labels) | +29.0 pts | +12.5 to +45.7 |
+| LOF, k chosen on training folds | +10.9 pts | -1.0 to +23.7 |
+| Isolation Forest (defaults, no labels) | +2.5 pts | -4.3 to +9.4 |
 
 ## Frozen test split (siblings may be in train: optimistic): 131 cases
 
@@ -53,6 +65,9 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 | Most frequent error | 2.3% (0-6) | 22.9% (11-39) | 49.6% (29-70) |
 | ChronoLog-H (hand rules) | 5.3% (1-10) | 29.0% (15-43) | 48.9% (26-70) |
 | **RootRank** (LightGBM lambdarank) | 45.2% ± 1.0 (30-59) | 62.9% ± 0.8 (50-75) | 73.3% ± 1.1 (59-86) |
+| LOF, k = 20 (default, no labels) | 6.9% ± 0.0 (2-12) | 26.0% ± 0.0 (15-35) | 36.6% ± 0.0 (24-47) |
+| LOF, k chosen on training folds | 29.8% ± 0.0 (16-47) | 42.7% ± 0.0 (28-59) | 51.1% ± 0.0 (34-68) |
+| Isolation Forest (defaults, no labels) | 27.5% ± 1.6 (12-47) | 50.2% ± 1.1 (36-65) | 63.1% ± 1.4 (49-76) |
 
 Paired difference on the same cases (an interval that excludes 0 means RootRank is better):
 
@@ -61,6 +76,9 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 | First error | +35.4 pts | +23.8 to +46.5 |
 | Most frequent error | +40.0 pts | +28.2 to +49.2 |
 | ChronoLog-H (hand rules) | +33.9 pts | +18.8 to +50.1 |
+| LOF, k = 20 (default, no labels) | +36.9 pts | +20.8 to +55.0 |
+| LOF, k chosen on training folds | +20.2 pts | +9.3 to +31.5 |
+| Isolation Forest (defaults, no labels) | +12.7 pts | +7.1 to +19.6 |
 
 ## Most used features (share of split gain, frozen-split models)
 
