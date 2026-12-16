@@ -5,18 +5,18 @@ description = "ChronoBench: reproducible root-cause-analysis benchmark for Chron
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.0",
-    "pandas>=2.2",
+    "pandas>=3.1.2",
     "pyarrow>=17",
     "drain3>=0.9.11",
     "lightgbm>=4.5",
-    "scikit-learn>=1.5",
+    "scikit-learn>=1.10.0",
 ]
 
 [project.scripts]
 bench = "chronobench.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8.3", "ruff>=0.8"]
+dev = ["pytest>=8.3", "ruff>=0.17.7"]
 
 [build-system]
 requires = ["hatchling"]
