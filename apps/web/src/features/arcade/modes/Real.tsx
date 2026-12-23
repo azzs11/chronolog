@@ -8,7 +8,7 @@ import Panel from './Panel';
 
 export const REAL_KEY = 'chronolog.realcases.v2';
 
-/** Real incidents from three open-source shops (RCAEval). Tock never trained on these services. */
+/** Injected faults in three running open-source systems (RCAEval). Tock never trained on these services. */
 export default function Real({ onHome, fetcher = fetch }: { onHome: () => void; fetcher?: typeof fetch }) {
   const [bundle, setBundle] = useState<RealCaseBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +69,7 @@ export default function Real({ onHome, fetcher = fetch }: { onHome: () => void; 
         play={plays[current.caseId] ?? EMPTY_PLAY}
         onPlay={(p) => save(current.caseId, p)}
         score={score}
-        intro={`A real incident in ${SYSTEM_NAMES[current.system]}: ${current.services.length} services. Same tools as always. I never trained on these services, so this is a fair fight.`}
+        intro={`Real logs from ${SYSTEM_NAMES[current.system]}, with a fault injected on purpose: ${current.services.length} services. Same tools as always. I never trained on these services, so this is a fair fight.`}
         actions={
           <>
             {index + 1 < bundle.cases.length && (

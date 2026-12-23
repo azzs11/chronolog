@@ -115,7 +115,7 @@ export default function DropZone() {
             <h3 className="text-base text-text-primary">Rewind</h3>
             <Rewind timeline={analysis.timeline} graph={analysis.graph} selected={selected ?? undefined} event="the incident" countsLabel="line counts and warning-or-error counts" />
           </section>
-          <p className="text-xs text-text-muted">RootRank finds the right service in its top 3 in about half of real incidents it never trained on (see the Report card). Treat this as a lead, not a verdict.</p>
+          <p className="text-xs text-text-muted">RootRank finds the right service in its top 3 in about half of the benchmark’s injected faults, on services it never trained on (see the Report card). Treat this as a lead, not a verdict.</p>
         </div>
       )}
     </div>

@@ -34,13 +34,13 @@ export default function Home({ onOpen, hasTeam, today = utcDate(Date.now()) }: {
   const nodes: Node[] = [
     { mode: 'training', number: '1', title: 'TRAINING TOWN', status: isNew ? 'START HERE' : `★ ${stars} / ${STAGES.length * 3}`, who: 'Tock', look: TOCK_LOOK },
     { mode: 'daily', number: '2', title: `DAILY CASE #${day.number}`, status: isFinished(daily) ? (daily?.isSolved ? 'SOLVED TODAY ✓' : 'TRY AGAIN TOMORROW') : `STREAK ${statsOf(history, today).streak}`, who: 'catalog' },
-    { mode: 'real', number: '3', title: 'REAL SYSTEMS', status: realPlayed > 0 ? `${realPlayed} PLAYED` : '30 REAL INCIDENTS', who: 'checkoutservice' },
+    { mode: 'real', number: '3', title: 'REAL SYSTEMS', status: realPlayed > 0 ? `${realPlayed} PLAYED` : '30 REAL-LOG CASES', who: 'checkoutservice' },
     ...(hasTeam ? [{ mode: 'team' as const, number: '★', title: 'YOUR TEAM', status: 'DRILLS FROM YOUR INCIDENTS', who: 'payments' }] : []),
     { mode: 'sandbox', number: '∞', title: 'SANDBOX', status: 'BREAK SOMETHING', who: 'db' },
   ];
   const intro = isNew
     ? 'Welcome to the Arcade! Here you learn to find what broke, the way ChronoLog does. New here? Start with Training Town: three short cases.'
-    : 'Back again! Today’s Daily Case is waiting, and the real incidents are tougher than they look.';
+    : 'Back again! Today’s Daily Case is waiting, and the real systems are tougher than they look.';
 
   return (
     <div className="arcade-cabinet">

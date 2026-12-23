@@ -2,7 +2,7 @@ import type { RewindTimeline } from '@chronolog/engine';
 import type { ClueRow, PuzzleData } from '../puzzle/types';
 import type { GraphData } from '../town/roads';
 
-/** One real RCAEval incident, as `uv run bench export-puzzles` writes it (public/puzzles/real-cases.json). */
+/** One RCAEval case (real logs, injected fault), as `uv run bench export-puzzles` writes it (public/puzzles/real-cases.json). */
 export interface RealCase {
   caseId: string;
   system: 'ob' | 'ss' | 'tt';
@@ -24,7 +24,7 @@ export interface RealCaseBundle {
 
 export const SYSTEM_NAMES: Record<RealCase['system'], string> = { ob: 'Online Boutique', ss: 'Sock Shop', tt: 'Train Ticket' };
 
-/** Fetched, not bundled: real incidents are large and the demo has a JS budget. */
+/** Fetched, not bundled: the logs are large and the demo has a JS budget. */
 export async function loadRealCases(fetcher: typeof fetch = fetch): Promise<RealCaseBundle> {
   const res = await fetcher(`${import.meta.env.BASE_URL}puzzles/real-cases.json`);
   if (!res.ok) throw new Error(`Could not load the real cases (HTTP ${res.status}).`);

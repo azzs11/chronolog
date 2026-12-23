@@ -37,7 +37,7 @@ const STEPS = [
   },
   {
     title: 'When something breaks',
-    body: 'I rank the suspects and show the log lines behind every claim. I am right about half the time on real incidents, so I show my work and my report card.',
+    body: 'I rank the suspects and show the log lines behind every claim. I am right about half the time on faults injected into real test systems, so I show my work and my report card.',
   },
   { title: 'Learn by playing', body: 'Training Town is three short cases. In a few minutes you will read ChronoLog like an on-call engineer, and see where I get fooled.' },
 ] as const;

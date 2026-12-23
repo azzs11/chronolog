@@ -41,7 +41,7 @@ function Wordmark() {
 const ARCADE_TABS = [
   ['training', 'Training Town', 'learn tutorial how to'],
   ['daily', 'Daily case', 'puzzle game today'],
-  ['real', 'Real systems', 'rcaeval real incidents'],
+  ['real', 'Real systems', 'rcaeval real logs incidents'],
   ['team', 'Team drills', 'practice on-call our incidents'],
   ['sandbox', 'Break something', 'simulated faults sandbox playground'],
 ] as const;
