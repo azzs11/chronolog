@@ -51,25 +51,32 @@ model saw, so it can be retrained on *your* system.
 
 Most tools in this space show you a number. ChronoLog shows how it got the number, and the subjects it fails.
 
-**Root cause, on 359 real incidents** from [RCAEval](https://github.com/phamquiluan/RCAEval) (RE2 and RE3, logs
-only), scored on services the model never saw in training. *AC@k* = the real culprit is in the top *k*.
+**Root cause, on 359 faults injected into three running test systems** ([RCAEval](https://github.com/phamquiluan/RCAEval)
+RE2 and RE3, logs only), scored on services the model never saw in training. *AC@k* = the real culprit is in the
+top *k*. The systems and their logs are real; the faults were caused on purpose, so the answer is known.
 
 | Method | AC@1 | AC@3 | 95% interval (AC@3) |
 |---|---|---|---|
-| 🎲 Random guessing | 2.4% | 10.7% | ± 4.8 over 5 seeds |
+| 🎲 Guessing (exact) | 6.6% | 19.8% | |
 | 🚨 First service to log an error | 7.2% | 28.1% | 16–41% |
 | 📜 ChronoLog-H, the old hand-written rules | 7.8% | 26.5% | 14–40% |
 | 🙂 The creatures' faces (no training) | 26.2% | 52.9% | 41–64% |
+| 🔎 Isolation Forest, an outlier detector (no training) | 27.7% | 51.1% | 39–63% |
 | 🏆 **RootRank**, a learned ranker | **37.2%** | **52.6%** | 43–61% |
 
 RootRank beats the first-error rule by 24.5 points of AC@3 on the same incidents (paired interval +10.6 to +36.6).
+**The training itself buys little at AC@3:** the untrained Isolation Forest and the faces both tie RootRank there.
+RootRank's lead at AC@1 (+9.5 points over the forest) could still be chance (−5.0 to +22.4).
+
+📄 **[Read the technical report](docs/report.md)**: the method, the leak that made an early score look far too good, and
+what did not work.
 
 **The grades it would rather hide:**
 
 | Subject | Grade | What happened |
 |---|---|---|
 | Code faults (90 cases) | 💯 100% AC@3 | Too easy, and the reason is measured: those faults were injected by **restarting** the service, which then logs startup lines it never logged before (81 of 90 cases). |
-| Resource faults: CPU, memory, disk, network (269 cases) | 😬 **36.8%** AC@3 | The honest headline. First-error gets 20.8%. Two extra feature families failed to lift it. |
+| Resource faults: CPU, memory, disk, network (269 cases) | 😬 **36.8%** AC@3 | The honest headline. First-error gets 20.8%, about the same as guessing (19.4%). Two extra feature families failed to lift it. |
 | Spotting anomalies on Loghub BGL | 📉 F1 22–27% | The new template-based detectors beat the old rules (15.9%) but **lose to a plain "flag error lines" rule (30.8%)**. The app shows unusual messages as clues, never as alerts. |
 | Spotting anomalies on Loghub HDFS | 📉 F1 11.4% | Barely beats flagging everything (10.7%). |
 | Guessing when the incident began | ⚠️ 53.2% → 45.0% | AC@3 drops by 8 points when ChronoLog has to estimate the start instead of being told. |
@@ -143,7 +150,7 @@ client can debug through ChronoLog instead of guessing:
     a written reason and log ids. Roads are learned from which services name each other. Faces are
     <i>symptoms</i>: a slow database can look fine while its callers look sick.</td>
     <td><b>🕹️ Arcade.</b> ChronoLog's training mode, in 16-bit. Three short cases teach you to read the app, then a
-    Daily Case with a Wordle-style share, 30 real incidents, a sandbox, and drills built from your own reviewed
+    Daily Case with a Wordle-style share, 30 cases with real logs, a sandbox, and drills built from your own reviewed
     incidents.</td>
   </tr>
   <tr>
@@ -191,7 +198,7 @@ flowchart LR
 ```
 
 1. **Templates.** [Drain](https://github.com/logpai/Drain3) turns `user 42 logged in` and `user 7 logged in` into one
-   template. The TypeScript port matches the Python original exactly on real incidents (a parity test).
+   template. The TypeScript port matches the Python original exactly on RCAEval logs (a parity test).
 2. **Signals.** For each service: messages it never logged before, error counts and spikes, how often others name
    it, and when each started. One signal does most of the work: *messages it never logged before*.
 3. **RootRank.** LightGBM learning-to-rank, trained offline on the benchmark and exported as JSON trees. One pure
@@ -301,14 +308,20 @@ seen while developing (like the story checker's dev seeds) are kept apart from t
   ([RESULTS-unsupervised.md](bench/results/RESULTS-unsupervised.md), `uv run bench unsupervised`).
 - **The service map can be learned from logs, unevenly:** "A's logs name B" has 93% edge precision on Sock Shop and
   2% on Online Boutique, whose logs never name other services ([RESULTS-graph.md](bench/results/RESULTS-graph.md)).
+- **The benchmark can be gamed, so we tested for it.** RCAEval breaks the same few services over and over. A ranker that
+  reads no logs and only counts past culprits gets 61.4% AC@3 when those services are also in training, level with
+  RootRank's 62.9%. With whole services held out, as in every headline number here, it falls to 0.6%
+  ([RESULTS-rootrank.md](bench/results/RESULTS-rootrank.md)).
+- **Correction (December 2026):** the random baseline used to read 10.7% AC@3. It reused one shuffled order for every
+  case of a system, so it was not chance. It is now computed exactly: 19.8%. No other method's score changed.
 - **The old engine's score hurts RootRank** when added as a feature (49.1% vs 52.6% AC@3).
 - In 26 of the 359 incidents the faulty service writes no logs at all. No log-based method can name it.
 - **Logs only:** no metrics or traces, so faults that barely touch the logs (CPU, slow networks) are the hardest.
 - **The inbox lists bursts of errors.** Warning-only faults (memory pressure, slow networks) show up in Town and
   Root cause instead.
 - **Confidence words aren't calibrated:** "possible, 0.27" is a relative weight, not a probability.
-- **The simulator is easier than real life.** Training, Daily and Sandbox cases are simulated; Real Systems cases
-  are real. The story benchmark uses simulated incidents because real RCAEval lines carry no ids.
+- **The simulator is easier than real life.** Training, Daily and Sandbox cases are simulated. Real Systems cases
+  use real logs, but their faults were injected too; no benchmark here contains a production outage. The story benchmark uses simulated incidents because real RCAEval lines carry no ids.
 - **Single instance:** fine for a team's logs, not built for a fleet.
 </details>
 

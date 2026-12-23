@@ -1,7 +1,7 @@
 # ChronoBench
 
-Reproducible benchmark for root-cause localisation. It replays real incidents through ChronoLog and
-simple baselines and reports how often the true root-cause service is ranked first, in the top 3 and
+Reproducible benchmark for root-cause localisation. It replays faults injected into
+running microservice systems through ChronoLog and simple baselines and reports how often the true root-cause service is ranked first, in the top 3 and
 in the top 5.
 
 ## Data
@@ -39,7 +39,7 @@ uv run bench replay <case_id>           # one case: where does ChronoLog-H rank 
 
 | Method | Definition |
 |---|---|
-| Random | Candidate services in a seeded random order; 5 seeds. |
+| Chance | The exact score of guessing, computed from each case's number of candidate services. |
 | First error | Services in the order they first log an error-level line in the incident window. |
 | Most frequent error | Services by number of error-level lines in the window. |
 | Most logs | Services by number of log lines in the window. A diagnostic added after the first two ChronoLog-H replays showed it ranking the chattiest services first; it shows how much of a score log volume alone explains. It was never used to tune anything. |
