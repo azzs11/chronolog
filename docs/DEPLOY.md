@@ -34,7 +34,7 @@ workflow still builds the demo and skips the upload.
 
 `ci.yml` builds the demo and fails if its JavaScript exceeds the size budget (`scripts/check-demo-size.sh`) or if
 Lighthouse (mobile preset) reports accessibility under 95, best practices under 90, LCP over 3 s, blocking time over
-300 ms or layout shift over 0.1 (`lighthouserc.json`).
+400 ms or layout shift over 0.1 (`lighthouserc.json`).
 
 Measured locally on 2026-11-19 (mobile preset, served with compression as Cloudflare Pages does): performance 98, accessibility 100,
 best practices 100, LCP 2.1-2.3 s, layout shift 0.03. Measuring against a server that does not compress inflates LCP by
