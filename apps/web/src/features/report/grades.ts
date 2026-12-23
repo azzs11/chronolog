@@ -17,13 +17,14 @@ export const pct = (x: number): string => `${(100 * x).toFixed(1)}%`;
 /** What Tock says at the top of the card: every number comes from the generated REPORT_CARD. */
 export function tockSummary(card: typeof REPORT_CARD = REPORT_CARD): string {
   const ours = card.headline.find((r) => r.isOurs);
-  const baselines = card.headline.filter((r) => !r.isOurs && r.low !== null);
-  const best = [...baselines].sort((a, b) => b.value - a.value)[0];
+  const best = card.headline.filter((r) => r.kind === 'rule').sort((a, b) => b.value - a.value)[0];
+  const outlier = card.headline.find((r) => r.kind === 'outlier');
   const weakest = [...card.byFault].sort((a, b) => a.rootrank - b.rootrank)[0];
-  if (!ours || !best || !weakest) return '';
+  if (!ours || !best || !outlier || !weakest) return '';
   return (
     `On incidents from services I never trained on, the real cause is in my top 3 ${pct(ours.value)} of the time. ` +
     `The best simple rule, ${best.name.toLowerCase()}, manages ${pct(best.value)}. ` +
+    `An outlier detector with no training at all gets ${pct(outlier.value)}. ` +
     `My weakest subject is ${weakest.name.toLowerCase()} faults: ${pct(weakest.rootrank)}.`
   );
 }

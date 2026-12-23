@@ -7,13 +7,14 @@ How often does each method name the true root-cause service in its top 1, 3 and 
 - **Data:** [phamquiluan/RCAEval](https://huggingface.co/datasets/phamquiluan/RCAEval) (MIT), revision `afeacb11bcc9`, subset `small`: 40 cases (13 test, 27 train), logs only.
 - **Reachable cases:** 39 of 40. In the others the faulty service writes no logs, so no log-based method can name it. They stay in the tables as misses (⚠ below).
 - **Code:** log adapter v1, code fingerprint `e6210c296eeb9ffd`. A different fingerprint means the rules changed and these numbers are not comparable.
-- **Random:** mean ± standard deviation over 5 seeds. Other methods are deterministic; the bracket is a 95% bootstrap interval that resamples whole (system, root service) groups, because instances of one fault on one service are near-copies.
+- **Chance:** the exact score of guessing, from each case's number of candidate services.
+- **Intervals:** the bracket is a 95% bootstrap interval that resamples whole (system, root service) groups, because instances of one fault on one service are near-copies.
 
 ## All 40 cases
 
 | Method | AC@1 | AC@3 | AC@5 | Avg@5 | MRR |
 |---|---|---|---|---|---|
-| Random (5 seeds) | 2.5% ± 1.6 | 12.5% ± 7.7 | 27.5% ± 4.2 | 14.1% ± 4.5 | 16.7% ± 1.5 |
+| Chance (exact) | 6.8% | 20.3% | 33.8% | 20.3% | 21.2% |
 | First error | 7.5% (0–19) | 37.5% (18–56) | 57.5% (35–77) | 36.5% | 29.7% |
 | Most frequent error | 2.5% (0–8) | 37.5% (19–56) | 57.5% (35–77) | 35.0% | 26.5% |
 | Most logs (diagnostic) | 12.5% (0–28) | 25.0% (8–42) | 50.0% (30–71) | 29.5% | 29.6% |
@@ -25,7 +26,7 @@ The frozen split (`sha256(case_id) % 100 < 30`). No method here was tuned on any
 
 | Method | AC@1 | AC@3 | AC@5 | Avg@5 | MRR |
 |---|---|---|---|---|---|
-| Random (5 seeds) | 1.5% ± 3.1 | 15.4% ± 6.9 | 33.8% ± 6.2 | 17.5% ± 5.1 | 18.4% ± 2.4 |
+| Chance (exact) | 7.2% | 21.5% | 35.8% | 21.5% | 22.3% |
 | First error | 15.4% (0–46) | 61.5% (33–92) | 69.2% (36–93) | 52.3% | 41.9% |
 | Most frequent error | 7.7% (0–23) | 53.8% (29–80) | 69.2% (36–93) | 46.2% | 34.9% |
 | Most logs (diagnostic) | 15.4% (0–36) | 30.8% (8–54) | 46.2% (18–73) | 29.2% | 32.6% |
@@ -35,7 +36,7 @@ The frozen split (`sha256(case_id) % 100 < 30`). No method here was tuned on any
 
 | Method | ob (n=13) | ss (n=13) | tt (n=14) |
 |---|---|---|---|
-| Random (5 seeds) | 18.5% | 16.9% | 2.9% |
+| Chance (exact) | 27.5% | 27.8% | 6.7% |
 | First error | 53.8% | 46.2% | 14.3% |
 | Most frequent error | 53.8% | 53.8% | 7.1% |
 | Most logs (diagnostic) | 30.8% | 23.1% | 21.4% |
@@ -47,7 +48,7 @@ Groups are small, so treat differences here as hints, not findings.
 
 | Method | cpu (n=3) | delay (n=5) | disk (n=5) | f1 (n=3) | f2 (n=3) | f3 (n=4) | f4 (n=5) | f5 (n=1) | loss (n=3) | mem (n=2) | socket (n=6) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Random (5 seeds) | 6.7% | 0.0% | 16.0% | 20.0% | 13.3% | 15.0% | 8.0% | 20.0% | 20.0% | 10.0% | 16.7% |
+| Chance (exact) | 22.5% | 10.9% | 25.3% | 21.2% | 14.2% | 22.2% | 19.0% | 30.0% | 27.3% | 18.3% | 20.8% |
 | First error | 0.0% | 0.0% | 40.0% | 100.0% | 33.3% | 50.0% | 40.0% | 100.0% | 66.7% | 0.0% | 33.3% |
 | Most frequent error | 0.0% | 0.0% | 40.0% | 100.0% | 0.0% | 50.0% | 40.0% | 100.0% | 100.0% | 0.0% | 33.3% |
 | Most logs (diagnostic) | 33.3% | 0.0% | 20.0% | 66.7% | 33.3% | 50.0% | 40.0% | 0.0% | 0.0% | 0.0% | 16.7% |
@@ -66,45 +67,45 @@ Groups are small, so treat differences here as hints, not findings.
 
 Rank of the true service (1 is best, – means not ranked). ⚠ marks a case where the true service never logs.
 
-| Case | Split | True service | Candidates | random (seed 0) | first error | most frequent error | most logs | chronolog h |
-|---|---|---|---|---|---|---|---|---|
-| `re2ob_checkoutservice_disk_3` | test | checkoutservice | 10 | 7 | 3 | 3 | 7 | 7 |
-| `re2ob_checkoutservice_socket_2` | train | checkoutservice | 10 | 7 | 3 | 3 | 7 | 7 |
-| `re2ob_currencyservice_cpu_3` | train | currencyservice | 10 | 5 | 4 | 4 | 2 | 1 |
-| `re2ob_currencyservice_disk_2` | train | currencyservice | 10 | 5 | 4 | 4 | 2 | 2 |
-| `re2ob_emailservice_cpu_2` | train | emailservice | 10 | 6 | 5 | 5 | 9 | 9 |
-| `re2ob_productcatalogservice_loss_1` | train | productcatalogservice | 11 | 7 | 1 | 2 | 10 | 9 |
-| `re2ob_productcatalogservice_socket_1` | train | productcatalogservice ⚠ | 10 | – | – | – | – | – |
-| `re2ob_recommendationservice_disk_1` | train | recommendationservice | 10 | 1 | 8 | 8 | 4 | 5 |
-| `re2ss_carts_disk_1` | train | carts | 10 | 8 | 2 | 2 | 7 | 3 |
-| `re2ss_carts_loss_1` | test | carts | 11 | 9 | 2 | 2 | 8 | 4 |
-| `re2ss_carts_socket_1` | train | carts | 10 | 8 | 2 | 2 | 9 | 4 |
-| `re2ss_catalogue_loss_1` | train | catalogue | 11 | 4 | 5 | 3 | 4 | 2 |
-| `re2ss_catalogue_mem_2` | train | catalogue | 10 | 7 | 4 | 4 | 4 | 3 |
-| `re2ss_orders_delay_1` | train | orders | 11 | 8 | 6 | 6 | 6 | 6 |
-| `re2ss_payment_socket_3` | test | payment | 10 | 4 | 7 | 7 | 6 | 6 |
-| `re2ss_user_socket_2` | test | user | 11 | 2 | 10 | 10 | 2 | 2 |
-| `re2tt_ts-auth-service_delay_3` | test | ts-auth-service | 45 | 15 | 6 | 6 | 8 | 7 |
-| `re2tt_ts-auth-service_mem_1` | train | ts-auth-service | 45 | 15 | 6 | 6 | 8 | 9 |
-| `re2tt_ts-order-service_delay_2` | train | ts-order-service | 39 | 18 | 23 | 23 | 9 | 25 |
-| `re2tt_ts-order-service_socket_2` | train | ts-order-service | 39 | 18 | 23 | 23 | 9 | 26 |
-| `re2tt_ts-route-service_cpu_3` | train | ts-route-service | 40 | 5 | 30 | 30 | 4 | 5 |
-| `re2tt_ts-train-service_delay_2` | train | ts-train-service | 46 | 28 | 40 | 40 | 46 | 43 |
-| `re2tt_ts-travel-service_delay_1` | train | ts-travel-service | 46 | 35 | 5 | 5 | 4 | 1 |
-| `re2tt_ts-travel-service_disk_1` | train | ts-travel-service | 45 | 34 | 41 | 41 | 4 | 4 |
-| `re3ob_adservice_f3_3` | train | adservice | 10 | 8 | 2 | 2 | 9 | 4 |
-| `re3ob_adservice_f4_3` | test | adservice | 10 | 8 | 2 | 1 | 3 | 3 |
-| `re3ob_adservice_f5_2` | test | adservice | 10 | 8 | 2 | 2 | 9 | 5 |
-| `re3ob_cartservice_f1_1` | train | cartservice | 10 | 3 | 2 | 2 | 3 | 3 |
-| `re3ob_emailservice_f2_2` | train | emailservice | 10 | 6 | 7 | 7 | 9 | 7 |
-| `re3ss_carts_f3_4` | test | carts | 12 | 10 | 4 | 4 | 6 | 4 |
-| `re3ss_carts_f4_1` | train | carts | 12 | 10 | 4 | 4 | 5 | 3 |
-| `re3ss_front-end_f1_2` | train | front-end | 11 | 6 | 2 | 2 | 1 | 1 |
-| `re3ss_front-end_f3_3` | test | front-end | 11 | 6 | 2 | 2 | 1 | 2 |
-| `re3ss_orders_f4_3` | test | orders | 11 | 8 | 3 | 3 | 6 | 6 |
-| `re3tt_ts-auth-service_f2_3` | test | ts-auth-service | 48 | 14 | 8 | 8 | 1 | 7 |
-| `re3tt_ts-auth-service_f3_2` | train | ts-auth-service | 47 | 14 | 11 | 11 | 1 | 4 |
-| `re3tt_ts-auth-service_f4_3` | train | ts-auth-service | 45 | 15 | 8 | 8 | 1 | 10 |
-| `re3tt_ts-route-service_f1_1` | test | ts-route-service | 48 | 29 | 1 | 3 | 5 | 3 |
-| `re3tt_ts-route-service_f2_3` | test | ts-route-service | 48 | 2 | 1 | 4 | 5 | 7 |
-| `re3tt_ts-route-service_f4_3` | train | ts-route-service | 49 | 12 | 38 | 38 | 5 | 4 |
+| Case | Split | True service | Candidates | first error | most frequent error | most logs | chronolog h |
+|---|---|---|---|---|---|---|---|
+| `re2ob_checkoutservice_disk_3` | test | checkoutservice | 10 | 3 | 3 | 7 | 7 |
+| `re2ob_checkoutservice_socket_2` | train | checkoutservice | 10 | 3 | 3 | 7 | 7 |
+| `re2ob_currencyservice_cpu_3` | train | currencyservice | 10 | 4 | 4 | 2 | 1 |
+| `re2ob_currencyservice_disk_2` | train | currencyservice | 10 | 4 | 4 | 2 | 2 |
+| `re2ob_emailservice_cpu_2` | train | emailservice | 10 | 5 | 5 | 9 | 9 |
+| `re2ob_productcatalogservice_loss_1` | train | productcatalogservice | 11 | 1 | 2 | 10 | 9 |
+| `re2ob_productcatalogservice_socket_1` | train | productcatalogservice ⚠ | 10 | – | – | – | – |
+| `re2ob_recommendationservice_disk_1` | train | recommendationservice | 10 | 8 | 8 | 4 | 5 |
+| `re2ss_carts_disk_1` | train | carts | 10 | 2 | 2 | 7 | 3 |
+| `re2ss_carts_loss_1` | test | carts | 11 | 2 | 2 | 8 | 4 |
+| `re2ss_carts_socket_1` | train | carts | 10 | 2 | 2 | 9 | 4 |
+| `re2ss_catalogue_loss_1` | train | catalogue | 11 | 5 | 3 | 4 | 2 |
+| `re2ss_catalogue_mem_2` | train | catalogue | 10 | 4 | 4 | 4 | 3 |
+| `re2ss_orders_delay_1` | train | orders | 11 | 6 | 6 | 6 | 6 |
+| `re2ss_payment_socket_3` | test | payment | 10 | 7 | 7 | 6 | 6 |
+| `re2ss_user_socket_2` | test | user | 11 | 10 | 10 | 2 | 2 |
+| `re2tt_ts-auth-service_delay_3` | test | ts-auth-service | 45 | 6 | 6 | 8 | 7 |
+| `re2tt_ts-auth-service_mem_1` | train | ts-auth-service | 45 | 6 | 6 | 8 | 9 |
+| `re2tt_ts-order-service_delay_2` | train | ts-order-service | 39 | 23 | 23 | 9 | 25 |
+| `re2tt_ts-order-service_socket_2` | train | ts-order-service | 39 | 23 | 23 | 9 | 26 |
+| `re2tt_ts-route-service_cpu_3` | train | ts-route-service | 40 | 30 | 30 | 4 | 5 |
+| `re2tt_ts-train-service_delay_2` | train | ts-train-service | 46 | 40 | 40 | 46 | 43 |
+| `re2tt_ts-travel-service_delay_1` | train | ts-travel-service | 46 | 5 | 5 | 4 | 1 |
+| `re2tt_ts-travel-service_disk_1` | train | ts-travel-service | 45 | 41 | 41 | 4 | 4 |
+| `re3ob_adservice_f3_3` | train | adservice | 10 | 2 | 2 | 9 | 4 |
+| `re3ob_adservice_f4_3` | test | adservice | 10 | 2 | 1 | 3 | 3 |
+| `re3ob_adservice_f5_2` | test | adservice | 10 | 2 | 2 | 9 | 5 |
+| `re3ob_cartservice_f1_1` | train | cartservice | 10 | 2 | 2 | 3 | 3 |
+| `re3ob_emailservice_f2_2` | train | emailservice | 10 | 7 | 7 | 9 | 7 |
+| `re3ss_carts_f3_4` | test | carts | 12 | 4 | 4 | 6 | 4 |
+| `re3ss_carts_f4_1` | train | carts | 12 | 4 | 4 | 5 | 3 |
+| `re3ss_front-end_f1_2` | train | front-end | 11 | 2 | 2 | 1 | 1 |
+| `re3ss_front-end_f3_3` | test | front-end | 11 | 2 | 2 | 1 | 2 |
+| `re3ss_orders_f4_3` | test | orders | 11 | 3 | 3 | 6 | 6 |
+| `re3tt_ts-auth-service_f2_3` | test | ts-auth-service | 48 | 8 | 8 | 1 | 7 |
+| `re3tt_ts-auth-service_f3_2` | train | ts-auth-service | 47 | 11 | 11 | 1 | 4 |
+| `re3tt_ts-auth-service_f4_3` | train | ts-auth-service | 45 | 8 | 8 | 1 | 10 |
+| `re3tt_ts-route-service_f1_1` | test | ts-route-service | 48 | 1 | 3 | 5 | 3 |
+| `re3tt_ts-route-service_f2_3` | test | ts-route-service | 48 | 1 | 4 | 5 | 7 |
+| `re3tt_ts-route-service_f4_3` | train | ts-route-service | 49 | 38 | 38 | 5 | 4 |

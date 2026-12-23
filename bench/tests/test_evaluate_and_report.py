@@ -4,7 +4,7 @@ import pandas as pd
 
 from chronobench.adapt import CaseLogs, infer_severity
 from chronobench.cases import parse_case_id
-from chronobench.evaluate import SEEDS, build_results, evaluate_case
+from chronobench.evaluate import build_results, evaluate_case
 from chronobench.report import render_report
 from chronobench.runner import ReplayResult
 
@@ -45,7 +45,6 @@ def test_evaluate_case_reports_each_methods_rank_of_the_truth():
     assert result["methods"]["first_error"]["rank"] == 2  # api errors first, then db
     assert result["methods"]["most_frequent_error"]["rank"] == 1  # db has two errors
     assert result["methods"]["most_logs"]["rank"] == 1  # db has two lines, ties alphabetical
-    assert set(result["random_ranks"]) == {str(s) for s in SEEDS}
     assert (result["log_lines"], result["linked_lines"]) == (4, 3)
 
 
@@ -54,7 +53,6 @@ def test_unreachable_case_is_a_miss_for_every_method():
     result = evaluate_case(logs, fake_replay(["db"]))
     assert result["reachable"] is False
     assert all(m["rank"] is None for m in result["methods"].values())
-    assert all(r is None for r in result["random_ranks"].values())
 
 
 def test_chronolog_h_unscored_services_are_appended_alphabetically():

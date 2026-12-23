@@ -2,13 +2,14 @@
 
 import numpy as np
 
-from .metrics import KS, cluster_bootstrap, group_of, paired_difference_ci
+from .metrics import KS, chance, cluster_bootstrap, group_of, paired_difference_ci
 
-BASELINES = ("random", "first_error", "most_frequent_error", "chronolog_h")
+BASELINES = ("chance", "first_error", "most_frequent_error", "chronolog_h")
 LABELS = {
-    "random": "Random (5 seeds)", "first_error": "First error",
+    "chance": "Chance (exact)", "first_error": "First error",
     "most_frequent_error": "Most frequent error", "chronolog_h": "ChronoLog-H (hand rules)",
     "rootrank": "**RootRank** (LightGBM lambdarank)",
+    "name_prior": "Service names only (reads no logs)",
     "lof_default": "LOF, k = 20 (default, no labels)",
     "lof_cv": "LOF, k chosen on training folds",
     "iforest": "Isolation Forest (defaults, no labels)",
@@ -43,9 +44,8 @@ def baseline_row(cases: list[dict], method: str) -> dict[str, str]:
     groups = [group_of(c["case_id"]) for c in cases]
     row = {}
     for k in KS:
-        if method == "random":
-            per_seed = [np.mean([_hits([c["random_ranks"][s] for c in cases], k)]) for s in "01234"]
-            row[f"AC@{k}"] = f"{100 * np.mean(per_seed):.1f}% ± {100 * np.std(per_seed):.1f}"
+        if method == "chance":
+            row[f"AC@{k}"] = f"{100 * chance(cases)[f'ac@{k}']:.1f}%"
             continue
         hits = _hits([c["methods"][method]["rank"] for c in cases], k)
         low, high = cluster_bootstrap(hits, groups)
@@ -85,7 +85,12 @@ def _table(rows: dict[str, dict[str, str]]) -> str:
     return "\n".join(out)
 
 
-def render_rootrank_report(result: dict, rcaeval: dict, unsupervised: dict | None = None) -> str:
+def render_rootrank_report(
+    result: dict,
+    rcaeval: dict,
+    unsupervised: dict | None = None,
+    name_prior: dict | None = None,
+) -> str:
     by_id = {c["case_id"]: c for c in rcaeval["cases"]}
     parts = [
         "# ChronoBench: RootRank results\n",
@@ -101,7 +106,10 @@ def render_rootrank_report(result: dict, rcaeval: dict, unsupervised: dict | Non
         "The headline therefore holds out whole (system, root service) groups.",
         "- **Numbers:** RootRank is mean ± standard deviation over 5 seeds, with a 95% bootstrap interval "
         "in brackets that resamples whole (system, root service) groups. Other methods are deterministic. Cases whose root service writes no logs "
-        "count as misses for every method.\n",
+        "count as misses for every method.",
+        "- **Service names only:** ranks services by how often each was the culprit in the training cases and "
+        "reads no logs (`nameprior.py`). RCAEval breaks the same few services over and over, so a protocol is only "
+        "fair to a learned method if this row is no better than chance.\n",
     ]
     for kind, title in VARIANTS.items():
         ids = result[kind]["case_ids"]
@@ -110,10 +118,13 @@ def render_rootrank_report(result: dict, rcaeval: dict, unsupervised: dict | Non
         groups = [group_of(i) for i in ids]
         rows["rootrank"] = rootrank_row(result[kind]["ranks_by_seed"], groups)
         others = {}
+        if name_prior is not None:
+            assert name_prior[kind]["case_ids"] == ids, "same cases as RootRank"
+            others["name_prior"] = name_prior[kind]["ranks_by_seed"]
         if unsupervised is not None:
             assert unsupervised["lof_cv"][kind]["case_ids"] == ids, "same cases as RootRank"
-            others = {m: unsupervised[m][kind]["ranks_by_seed"] for m in UNSUPERVISED}
-            rows.update({m: rootrank_row(r, groups) for m, r in others.items()})
+            others |= {m: unsupervised[m][kind]["ranks_by_seed"] for m in UNSUPERVISED}
+        rows.update({m: rootrank_row(r, groups) for m, r in others.items()})
         parts += [f"## {title}: {len(ids)} cases\n", _table(rows) + "\n"]
         parts += [
             "Paired difference on the same cases (an interval that excludes 0 means RootRank is better):\n",

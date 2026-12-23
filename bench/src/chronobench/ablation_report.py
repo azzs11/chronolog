@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from .ablation import variant_features
+from .metrics import chance
 from .rootrank import SEEDS
 
 VARIANT_NOTE = {
@@ -19,7 +21,10 @@ def _ablation_table(variants: dict) -> str:
         "| Variant | Features | AC@1 | AC@3 | AC@5 | AC@3 vs all features |",
         "|---|---|---|---|---|---|",
     ]
-    for name, v in variants.items():
+    for name in variant_features(has_hscore=True):  # not the JSON order, which is alphabetical
+        if name not in variants:
+            continue
+        v = variants[name]
         delta = "" if name == "all features" else f"{100 * (v['ac3'] - full):+.1f} pts"
         rows.append(
             f"| {name} | {v['features']} | {_pct(v['ac1'], v['ac1_std'])} | {_pct(v['ac3'], v['ac3_std'])} "
@@ -60,12 +65,16 @@ def _breakdown(result: dict, cases: dict, key, order: list[str]) -> str:
         dtype=float,
     )
     groups = np.array([key(cases[i]) for i in ids])
-    rows = ["| Group | Cases | First error | ChronoLog-H | RootRank |", "|---|---|---|---|---|"]
+    rows = [
+        "| Group | Cases | Chance | First error | ChronoLog-H | RootRank |",
+        "|---|---|---|---|---|---|",
+    ]
     for g in order:
         m = groups == g
         if m.any():
+            guess = chance([cases[i] for i, inside in zip(ids, m, strict=True) if inside])["ac@3"]
             rows.append(
-                f"| {g} | {int(m.sum())} | {100 * first[m].mean():.1f}% | {100 * hand[m].mean():.1f}% | {100 * rootrank[m].mean():.1f}% |"
+                f"| {g} | {int(m.sum())} | {100 * guess:.1f}% | {100 * first[m].mean():.1f}% | {100 * hand[m].mean():.1f}% | {100 * rootrank[m].mean():.1f}% |"
             )
     return "\n".join(rows)
 

@@ -109,13 +109,15 @@ def _breakdown(result: dict, rootrank: dict, cases: list[dict]) -> str:
     return "\n".join(out)
 
 
-def _examples(h2h: dict) -> str:
+def _examples(h2h: dict, features: list[str]) -> str:
     out = [
         "| Case | Services | LOF rank | RootRank rank | Root service's most extreme features (z in its case) |",
         "|---|---|---|---|---|",
     ]
     for ex in h2h["examples"]:
-        z = ", ".join(f"`{n}` {v:+.1f}" for n, v in ex["z"].items())
+        # Not the JSON order, which is alphabetical: most extreme first, ties in feature order.
+        extreme = sorted(ex["z"].items(), key=lambda kv: (-abs(kv[1]), features.index(kv[0])))
+        z = ", ".join(f"`{n}` {v:+.1f}" for n, v in extreme)
         out.append(
             f"| `{ex['case_id']}` | {ex['services']} | {ex['lof_rank']:.1f} | "
             f"{ex['rootrank_rank']:.1f} | {z} |"
@@ -172,6 +174,6 @@ def render_unsupervised_report(result: dict, rootrank: dict, rcaeval: dict) -> s
         f"({_win_kinds(h2h['lof_wins'])}); RootRank is better on {len(h2h['rootrank_wins'])} "
         f"({_win_kinds(h2h['rootrank_wins'])}). The clearest LOF wins, with the root service's most "
         "extreme features (ranks are means over seeds; a missed root counts as services + 1):\n",
-        _examples(h2h) + "\n",
+        _examples(h2h, result["features"]) + "\n",
     ]
     return "\n".join(parts) + "\n"

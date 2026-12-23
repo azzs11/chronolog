@@ -45,6 +45,26 @@ def summarise(ranks: Sequence[int | None]) -> dict[str, float]:
     return out
 
 
+def chance(cases: Sequence[dict]) -> dict[str, float]:
+    """Exactly what guessing scores on these cases, in the shape of ``summarise``.
+
+    With n candidates in random order the true service is equally likely at every rank, so nothing
+    is simulated. (Until December 2026 this was five seeded shuffles. Every case of a system reused
+    the same shuffle, so those were five fixed orders, not chance, and they came out far too low.)
+    """
+    n = np.array([c["candidates"] for c in cases], dtype=float)
+    reachable = np.array([c["reachable"] for c in cases], dtype=float)
+
+    def at(k: int) -> float:
+        return float(np.mean(reachable * np.minimum(k, n) / n))
+
+    out = {f"ac@{k}": at(k) for k in KS}
+    out[f"avg@{AVG_K}"] = float(np.mean([at(k) for k in range(1, AVG_K + 1)]))
+    harmonic = np.array([sum(1.0 / r for r in range(1, c["candidates"] + 1)) for c in cases])
+    out["mrr"] = float(np.mean(reachable * harmonic / n))
+    return out
+
+
 def group_of(case_id: str) -> str:
     """Cluster key for a case: its system and root service. Instances of the same fault on the same
     service are near-copies, so they must be resampled together, not as independent cases."""

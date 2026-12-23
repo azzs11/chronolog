@@ -7,16 +7,18 @@ Does a learned ranker beat the hand-written rules (ChronoLog-H) and the trivial 
 - **Data:** all 359 RCAEval RE2/RE3 cases, logs only. Features come from logs alone (see `features.py`); `23` features, LightGBM lambdarank, 25 rounds (chosen on the train split only).
 - **Why three evaluations:** RCAEval has several instances of the same fault on the same service. Splitting by case id puts those siblings on both sides, which lets a model recognise the service. On the train split this measured AC@3 0.70 with case-id folds against 0.48 with whole services held out. The headline therefore holds out whole (system, root service) groups.
 - **Numbers:** RootRank is mean ± standard deviation over 5 seeds, with a 95% bootstrap interval in brackets that resamples whole (system, root service) groups. Other methods are deterministic. Cases whose root service writes no logs count as misses for every method.
+- **Service names only:** ranks services by how often each was the culprit in the training cases and reads no logs (`nameprior.py`). RCAEval breaks the same few services over and over, so a protocol is only fair to a learned method if this row is no better than chance.
 
 ## Unseen root service (headline): 359 cases
 
 | Method | AC@1 | AC@3 | AC@5 |
 |---|---|---|---|
-| Random (5 seeds) | 2.4% ± 1.6 | 10.7% ± 4.8 | 26.7% ± 4.3 |
+| Chance (exact) | 6.6% | 19.8% | 33.0% |
 | First error | 7.2% (2-16) | 28.1% (16-41) | 48.2% (29-67) |
 | Most frequent error | 2.8% (1-6) | 25.3% (14-39) | 47.9% (29-67) |
 | ChronoLog-H (hand rules) | 7.8% (3-14) | 26.5% (14-40) | 47.6% (28-68) |
 | **RootRank** (LightGBM lambdarank) | 37.2% ± 1.7 (27-47) | 52.6% ± 1.9 (43-61) | 67.7% ± 1.4 (58-76) |
+| Service names only (reads no logs) | 0.0% ± 0.0 (0-0) | 0.6% ± 1.2 (0-1) | 10.6% ± 1.8 (7-14) |
 | LOF, k = 20 (default, no labels) | 5.6% ± 0.0 (3-9) | 24.5% ± 0.0 (15-33) | 37.6% ± 0.0 (26-47) |
 | LOF, k chosen on training folds | 28.5% ± 0.7 (16-43) | 41.9% ± 1.0 (29-56) | 51.1% ± 1.6 (37-65) |
 | Isolation Forest (defaults, no labels) | 27.7% ± 0.9 (14-44) | 51.1% ± 0.6 (39-63) | 66.0% ± 0.8 (56-76) |
@@ -28,6 +30,7 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 | First error | +24.5 pts | +10.6 to +36.6 |
 | Most frequent error | +27.3 pts | +13.6 to +38.7 |
 | ChronoLog-H (hand rules) | +26.2 pts | +10.5 to +40.3 |
+| Service names only (reads no logs) | +52.0 pts | +42.2 to +60.7 |
 | LOF, k = 20 (default, no labels) | +28.1 pts | +16.7 to +39.8 |
 | LOF, k chosen on training folds | +10.8 pts | -0.3 to +23.4 |
 | Isolation Forest (defaults, no labels) | +1.6 pts | -6.4 to +8.2 |
@@ -36,11 +39,12 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 
 | Method | AC@1 | AC@3 | AC@5 |
 |---|---|---|---|
-| Random (5 seeds) | 2.4% ± 1.6 | 10.7% ± 4.8 | 26.7% ± 4.3 |
+| Chance (exact) | 6.6% | 19.8% | 33.0% |
 | First error | 7.2% (2-16) | 28.1% (16-41) | 48.2% (29-67) |
 | Most frequent error | 2.8% (1-6) | 25.3% (14-39) | 47.9% (29-67) |
 | ChronoLog-H (hand rules) | 7.8% (3-14) | 26.5% (14-40) | 47.6% (28-68) |
 | **RootRank** (LightGBM lambdarank) | 38.2% ± 1.6 (25-50) | 53.5% ± 1.3 (39-67) | 64.9% ± 1.0 (53-76) |
+| Service names only (reads no logs) | 7.0% ± 1.1 (5-9) | 18.7% ± 0.8 (13-24) | 31.5% ± 0.7 (22-41) |
 | LOF, k = 20 (default, no labels) | 5.6% ± 0.0 (3-9) | 24.5% ± 0.0 (15-33) | 37.6% ± 0.0 (26-47) |
 | LOF, k chosen on training folds | 29.8% ± 0.0 (17-45) | 42.6% ± 0.0 (30-56) | 52.1% ± 0.0 (38-66) |
 | Isolation Forest (defaults, no labels) | 27.7% ± 0.9 (14-44) | 51.1% ± 0.6 (39-63) | 66.0% ± 0.8 (56-76) |
@@ -52,6 +56,7 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 | First error | +25.4 pts | +11.5 to +37.1 |
 | Most frequent error | +28.2 pts | +13.4 to +39.8 |
 | ChronoLog-H (hand rules) | +27.1 pts | +6.9 to +45.6 |
+| Service names only (reads no logs) | +34.9 pts | +20.5 to +47.2 |
 | LOF, k = 20 (default, no labels) | +29.0 pts | +12.5 to +45.7 |
 | LOF, k chosen on training folds | +10.9 pts | -1.0 to +23.7 |
 | Isolation Forest (defaults, no labels) | +2.5 pts | -4.3 to +9.4 |
@@ -60,11 +65,12 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 
 | Method | AC@1 | AC@3 | AC@5 |
 |---|---|---|---|
-| Random (5 seeds) | 1.7% ± 0.9 | 9.9% ± 4.7 | 25.8% ± 3.7 |
+| Chance (exact) | 6.1% | 18.3% | 30.6% |
 | First error | 6.1% (0-17) | 27.5% (13-42) | 49.6% (29-70) |
 | Most frequent error | 2.3% (0-6) | 22.9% (11-39) | 49.6% (29-70) |
 | ChronoLog-H (hand rules) | 5.3% (1-10) | 29.0% (15-43) | 48.9% (26-70) |
 | **RootRank** (LightGBM lambdarank) | 45.2% ± 1.0 (30-59) | 62.9% ± 0.8 (50-75) | 73.3% ± 1.1 (59-86) |
+| Service names only (reads no logs) | 25.2% ± 0.0 (0-52) | 61.4% ± 0.9 (35-82) | 87.8% ± 0.0 (72-97) |
 | LOF, k = 20 (default, no labels) | 6.9% ± 0.0 (2-12) | 26.0% ± 0.0 (15-35) | 36.6% ± 0.0 (24-47) |
 | LOF, k chosen on training folds | 29.8% ± 0.0 (16-47) | 42.7% ± 0.0 (28-59) | 51.1% ± 0.0 (34-68) |
 | Isolation Forest (defaults, no labels) | 27.5% ± 1.6 (12-47) | 50.2% ± 1.1 (36-65) | 63.1% ± 1.4 (49-76) |
@@ -76,6 +82,7 @@ Paired difference on the same cases (an interval that excludes 0 means RootRank 
 | First error | +35.4 pts | +23.8 to +46.5 |
 | Most frequent error | +40.0 pts | +28.2 to +49.2 |
 | ChronoLog-H (hand rules) | +33.9 pts | +18.8 to +50.1 |
+| Service names only (reads no logs) | +1.5 pts | -18.1 to +26.2 |
 | LOF, k = 20 (default, no labels) | +36.9 pts | +20.8 to +55.0 |
 | LOF, k chosen on training folds | +20.2 pts | +9.3 to +31.5 |
 | Isolation Forest (defaults, no labels) | +12.7 pts | +7.1 to +19.6 |

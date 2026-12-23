@@ -1,6 +1,15 @@
 import math
+import random
 
-from chronobench.metrics import ac_at_k, avg_at_k, bootstrap_ci, hit_ranks, mrr, summarise
+from chronobench.metrics import (
+    ac_at_k,
+    avg_at_k,
+    bootstrap_ci,
+    chance,
+    hit_ranks,
+    mrr,
+    summarise,
+)
 
 
 def test_hit_ranks_are_one_based_and_none_when_missing():
@@ -73,3 +82,22 @@ def test_paired_difference_excludes_zero_for_a_consistently_better_method():
     b = np.array([1.0, 0.0, 0.0, 0.0] * 10)  # a always hits, b hits one case in four
     low, high = paired_difference_ci(a, b, groups)
     assert 0 < low <= 0.75 <= high
+
+
+def test_chance_is_what_shuffling_every_case_afresh_converges_to():
+    cases = [{"candidates": n, "reachable": n != 4} for n in (2, 4, 10, 45)]
+    rng = random.Random(7)
+    ranks = [
+        rng.randint(1, c["candidates"]) if c["reachable"] else None
+        for _ in range(20_000)
+        for c in cases
+    ]
+    simulated = summarise(ranks)
+    for metric, exact in chance(cases).items():
+        assert math.isclose(exact, simulated[metric], abs_tol=0.01), metric
+
+
+def test_chance_by_hand():
+    assert chance([{"candidates": 10, "reachable": True}])["ac@3"] == 0.3
+    assert chance([{"candidates": 2, "reachable": True}])["ac@5"] == 1.0
+    assert chance([{"candidates": 10, "reachable": False}])["mrr"] == 0.0

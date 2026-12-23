@@ -12,18 +12,17 @@ from .baselines import (
     first_error_ranking,
     most_frequent_error_ranking,
     most_logs_ranking,
-    random_ranking,
 )
 from .cases import TEST_PERCENT, Case, load_index
 from .metrics import AVG_K, BOOTSTRAP_RESAMPLES, KS
 from .runner import REPO_ROOT, ReplayResult, run_chronolog_h
 
-SEEDS = (0, 1, 2, 3, 4)
+SEEDS = (0, 1, 2, 3, 4)  # for the anomaly benchmarks; nothing in this file is random
 TOP_SHOWN = 5
 DEFAULT_WORKERS = 4
 
-# Methods in table order. "random" is run once per seed; the rest are deterministic.
-METHODS = ("random", "first_error", "most_frequent_error", "most_logs", "chronolog_h")
+# Methods in table order. All are deterministic; chance is computed exactly (metrics.chance).
+METHODS = ("first_error", "most_frequent_error", "most_logs", "chronolog_h")
 
 ReplayFn = Callable[[CaseLogs], ReplayResult]
 
@@ -61,7 +60,6 @@ def evaluate_case(logs: CaseLogs, replay: ReplayFn = run_chronolog_h) -> dict:
             name: {"rank": _rank_of(ranking, truth), "top": ranking[:TOP_SHOWN]}
             for name, ranking in deterministic.items()
         },
-        "random_ranks": {str(seed): _rank_of(random_ranking(logs, seed), truth) for seed in SEEDS},
     }
 
 
@@ -133,7 +131,6 @@ def build_results(subset: str, cases: list[dict]) -> dict:
             "adapter_version": ADAPTER_VERSION,
             "code_fingerprint": code_fingerprint(),
             "test_percent": TEST_PERCENT,
-            "seeds": list(SEEDS),
             "ks": list(KS),
             "avg_k": AVG_K,
             "bootstrap_resamples": BOOTSTRAP_RESAMPLES,

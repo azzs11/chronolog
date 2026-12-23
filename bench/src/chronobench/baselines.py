@@ -5,7 +5,6 @@ only to mark the start of the incident window. Services a method does not score 
 alphabetical order, so every ranking covers every candidate service.
 """
 
-import random
 from collections import Counter
 
 from .adapt import CaseLogs
@@ -17,12 +16,6 @@ def complete_ranking(scored: list[str], candidates: list[str]) -> list[str]:
     """Scored services first, then the rest alphabetically."""
     seen = set(scored)
     return scored + [s for s in candidates if s not in seen]
-
-
-def random_ranking(case: CaseLogs, seed: int) -> list[str]:
-    services = case.services()
-    random.Random(seed).shuffle(services)
-    return services
 
 
 def first_error_ranking(case: CaseLogs) -> list[str]:

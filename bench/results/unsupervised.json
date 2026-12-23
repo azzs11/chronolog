@@ -15080,5 +15080,5 @@
   30
  ],
  "n_neighbors_default": 20,
- "sklearn": "1.9.1"
+ "sklearn": "1.10.0"
 }

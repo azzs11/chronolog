@@ -51,7 +51,8 @@ def evaluate_variant(table: pd.DataFrame, features: list[str], rounds: int) -> d
     return {"features": len(features), **summary, "ranks_by_seed": ranks}
 
 
-def run_ablation(table: pd.DataFrame, rounds: int, has_hscore: bool) -> dict:
+def variant_features(has_hscore: bool) -> dict[str, list[str]]:
+    """The features of every variant, in the order the report shows them."""
     variants: dict[str, list[str]] = {"all features": FEATURES}
     for name, cols in GROUPS.items():
         variants[f"without {name}"] = [f for f in FEATURES if f not in cols]
@@ -68,6 +69,11 @@ def run_ablation(table: pd.DataFrame, rounds: int, has_hscore: bool) -> dict:
         variants["without novel templates, + ChronoLog-H score"] = [
             f for f in FEATURES if f not in GROUPS["novel templates"]
         ] + H_FEATURES
+    return variants
+
+
+def run_ablation(table: pd.DataFrame, rounds: int, has_hscore: bool) -> dict:
+    variants = variant_features(has_hscore)
     return {
         "rounds": rounds,
         "case_ids": sorted(table["case_id"].unique()),

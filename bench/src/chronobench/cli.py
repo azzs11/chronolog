@@ -25,6 +25,7 @@ from .lof import head_to_head, run_unsupervised
 from .lof_report import render_unsupervised_report
 from .moodeval import compute_moods, evaluate_moods
 from .moods_report import render_moods_report
+from .nameprior import run_name_prior
 from .playground import render_playground_report, run_playground
 from .puzzles import export_puzzles
 from .report import render_report
@@ -152,9 +153,12 @@ def _cmd_rootrank(args: argparse.Namespace) -> None:
     started = time.perf_counter()
     cases = load_subset("full")
     download_cases(cases)
-    result = run_rootrank(feature_table(cases, args.workers))
+    table = feature_table(cases, args.workers)
+    result = run_rootrank(table)
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / "rootrank.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
+    text = json.dumps(run_name_prior(table), indent=1, sort_keys=True) + "\n"
+    (RESULTS_DIR / "nameprior.json").write_text(text)
     _write_rootrank_report(result)
     print(f"RootRank done in {time.perf_counter() - started:.0f}s")
 
@@ -164,7 +168,9 @@ def _write_rootrank_report(result: dict) -> None:
     rcaeval = json.loads(_results_json("full").read_text())
     path = RESULTS_DIR / "unsupervised.json"
     unsupervised = json.loads(path.read_text()) if path.exists() else None
-    text = render_rootrank_report(result, rcaeval, unsupervised)
+    path = RESULTS_DIR / "nameprior.json"
+    name_prior = json.loads(path.read_text()) if path.exists() else None
+    text = render_rootrank_report(result, rcaeval, unsupervised, name_prior)
     (RESULTS_DIR / "RESULTS-rootrank.md").write_text(text)
 
 

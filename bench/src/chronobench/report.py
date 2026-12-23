@@ -1,18 +1,17 @@
 """Turn a results JSON into RESULTS.md. Every number in the report comes from the JSON."""
 
-import statistics
 from collections import defaultdict
 
 from .cases import SYSTEMS
-from .metrics import AVG_K, KS, bootstrap_ci, group_of, summarise
+from .metrics import AVG_K, KS, bootstrap_ci, chance, group_of, summarise
 
 LABELS = {
-    "random": "Random (5 seeds)",
     "first_error": "First error",
     "most_frequent_error": "Most frequent error",
     "most_logs": "Most logs (diagnostic)",
     "chronolog_h": "**ChronoLog-H** (current rules)",
 }
+CHANCE = "Chance (exact)"
 METRIC_COLUMNS = [f"ac@{k}" for k in KS] + [f"avg@{AVG_K}", "mrr"]
 HEADERS = [f"AC@{k}" for k in KS] + [f"Avg@{AVG_K}", "MRR"]
 
@@ -25,20 +24,8 @@ def _method_ranks(cases: list[dict], method: str) -> list[int | None]:
     return [c["methods"][method]["rank"] for c in cases]
 
 
-def _random_ranks(cases: list[dict], seed: int) -> list[int | None]:
-    return [c["random_ranks"][str(seed)] for c in cases]
-
-
-def _row(cases: list[dict], method: str, seeds: list[int]) -> list[str]:
-    """One table row: deterministic methods show a 95% bootstrap interval, random shows the seed spread."""
-    if method == "random":
-        per_seed = [summarise(_random_ranks(cases, s)) for s in seeds]
-        cells = []
-        for key in METRIC_COLUMNS:
-            values = [r[key] for r in per_seed]
-            spread = statistics.pstdev(values)
-            cells.append(f"{values and statistics.fmean(values) * 100:.1f}% ± {spread * 100:.1f}")
-        return cells
+def _row(cases: list[dict], method: str) -> list[str]:
+    """One table row, with a 95% bootstrap interval on every AC@k."""
     ranks = _method_ranks(cases, method)
     summary = summarise(ranks)
     cells = []
@@ -58,32 +45,23 @@ def _table(header: list[str], rows: list[list[str]]) -> str:
     return "\n".join(lines)
 
 
-def _main_table(cases: list[dict], methods: list[str], seeds: list[int]) -> str:
-    rows = [[LABELS[m], *_row(cases, m, seeds)] for m in methods]
+def _main_table(cases: list[dict], methods: list[str]) -> str:
+    guess = chance(cases)
+    rows = [[CHANCE, *(pct(guess[key]) for key in METRIC_COLUMNS)]]
+    rows += [[LABELS[m], *_row(cases, m)] for m in methods]
     return _table(["Method", *HEADERS], rows)
 
 
-def _breakdown_table(
-    cases: list[dict], methods: list[str], seeds: list[int], key: str, names
-) -> str:
+def _breakdown_table(cases: list[dict], methods: list[str], key: str, names) -> str:
     groups: dict[str, list[dict]] = defaultdict(list)
     for case in cases:
         groups[case[key]].append(case)
     order = [g for g in names if g in groups] + sorted(g for g in groups if g not in names)
     header = ["Method", *[f"{g} (n={len(groups[g])})" for g in order]]
-    rows = []
+    rows = [[CHANCE, *(pct(chance(groups[g])["ac@3"]) for g in order)]]
     for method in methods:
-        cells = []
-        for group in order:
-            members = groups[group]
-            if method == "random":
-                value = statistics.fmean(
-                    summarise(_random_ranks(members, s))["ac@3"] for s in seeds
-                )
-            else:
-                value = summarise(_method_ranks(members, method))["ac@3"]
-            cells.append(pct(value))
-        rows.append([LABELS[method], *cells])
+        values = [summarise(_method_ranks(groups[g], method))["ac@3"] for g in order]
+        rows.append([LABELS[method], *map(pct, values)])
     return _table(header, rows)
 
 
@@ -111,10 +89,7 @@ def _case_rows(cases: list[dict], methods: list[str]) -> str:
     rows = []
     for c in sorted(cases, key=lambda c: c["case_id"]):
         reach = "" if c["reachable"] else " ⚠"
-        ranks = [
-            cell(c["random_ranks"]["0"]) if m == "random" else cell(c["methods"][m]["rank"])
-            for m in methods
-        ]
+        ranks = [cell(c["methods"][m]["rank"]) for m in methods]
         rows.append(
             [
                 f"`{c['case_id']}`",
@@ -129,7 +104,7 @@ def _case_rows(cases: list[dict], methods: list[str]) -> str:
         "Split",
         "True service",
         "Candidates",
-        *[m.replace("_", " ") + (" (seed 0)" if m == "random" else "") for m in methods],
+        *[m.replace("_", " ") for m in methods],
     ]
     return _table(header, rows)
 
@@ -137,7 +112,6 @@ def _case_rows(cases: list[dict], methods: list[str]) -> str:
 def render_report(results: dict) -> str:
     meta, cases = results["meta"], results["cases"]
     methods = [m for m in meta["methods"] if m in LABELS]
-    seeds = meta["seeds"]
     test_cases = [c for c in cases if c["split"] == "test"]
     reachable = sum(c["reachable"] for c in cases)
     faults = sorted({c["fault"] for c in cases})
@@ -157,29 +131,30 @@ def render_report(results: dict) -> str:
         "no log-based method can name it. They stay in the tables as misses (⚠ below).",
         f"- **Code:** log adapter v{meta['adapter_version']}, code fingerprint `{meta['code_fingerprint']}`. "
         "A different fingerprint means the rules changed and these numbers are not comparable.",
-        "- **Random:** mean ± standard deviation over "
-        f"{len(seeds)} seeds. Other methods are deterministic; the bracket is a 95% bootstrap interval that resamples whole (system, root service) groups, because instances of one fault on one service are near-copies.",
+        "- **Chance:** the exact score of guessing, from each case's number of candidate services.",
+        "- **Intervals:** the bracket is a 95% bootstrap interval that resamples whole (system, root service) "
+        "groups, because instances of one fault on one service are near-copies.",
         "",
         f"## All {len(cases)} cases",
         "",
-        _main_table(cases, methods, seeds),
+        _main_table(cases, methods),
         "",
         f"## Held-out test cases only (n={len(test_cases)})",
         "",
         "The frozen split (`sha256(case_id) % 100 < 30`). No method here was tuned on any case. "
         "This is the table a learned method has to be compared on.",
         "",
-        _main_table(test_cases, methods, seeds),
+        _main_table(test_cases, methods),
         "",
         "## AC@3 by system",
         "",
-        _breakdown_table(cases, methods, seeds, "system", list(SYSTEMS)),
+        _breakdown_table(cases, methods, "system", list(SYSTEMS)),
         "",
         "## AC@3 by fault type",
         "",
         "Groups are small, so treat differences here as hints, not findings.",
         "",
-        _breakdown_table(cases, methods, seeds, "fault", faults),
+        _breakdown_table(cases, methods, "fault", faults),
         "",
         "## What ChronoLog-H does with these logs",
         "",

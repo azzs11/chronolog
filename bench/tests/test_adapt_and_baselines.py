@@ -5,7 +5,6 @@ from chronobench.adapt import CaseLogs, infer_severity
 from chronobench.baselines import (
     first_error_ranking,
     most_frequent_error_ranking,
-    random_ranking,
 )
 from chronobench.cases import parse_case_id
 
@@ -72,10 +71,3 @@ def test_baselines_with_no_errors_fall_back_to_alphabetical():
     case = make_case([(100, "z", "fine"), (101, "m", "fine")])
     assert first_error_ranking(case) == ["m", "z"]
     assert most_frequent_error_ranking(case) == ["m", "z"]
-
-
-def test_random_ranking_is_seeded_and_covers_every_service():
-    case = make_case(ROWS)
-    assert random_ranking(case, 1) == random_ranking(case, 1)
-    assert sorted(random_ranking(case, 1)) == case.services()
-    assert any(random_ranking(case, s) != random_ranking(case, 1) for s in range(2, 12))

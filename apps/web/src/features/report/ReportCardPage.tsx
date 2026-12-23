@@ -77,7 +77,20 @@ export default function ReportCardPage() {
             aside: r.isOurs ? <span className="chip bg-pastel-pink">ChronoLog today</span> : undefined,
           }))}
         />
-        <p className="text-xs text-text-muted">The black whiskers are 95% intervals. Random guessing has no interval: it is averaged over 5 seeds.</p>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-text-secondary">
+          <li>Was the training worth it? Top 3, RootRank against the untrained Isolation Forest: {pairedVerdict(card.rootrankMinusOutlier.ac3, 'RootRank', 'The forest')}</li>
+          <li>
+            Top 1: {pairedVerdict(card.rootrankMinusOutlier.ac1, 'RootRank', 'The forest')} The gap is {(100 * card.rootrankMinusOutlier.ac1.value).toFixed(1)} points (95% interval{' '}
+            {(100 * card.rootrankMinusOutlier.ac1.low).toFixed(1)} to {(100 * card.rootrankMinusOutlier.ac1.high).toFixed(1)}).
+          </li>
+        </ul>
+        <p className="text-xs text-text-muted">
+          The black whiskers are 95% intervals. Chance is the exact score of guessing, so it has none. The outlier comparison comes from{' '}
+          <a className="underline" href={`${REPO_FILE}${card.files.outlier}`}>
+            {card.files.outlier}
+          </a>
+          .
+        </p>
       </Subject>
 
       <Subject

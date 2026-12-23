@@ -4,7 +4,7 @@ How far do you get with no labels? Inside one incident, each service is scored b
 
 ## How to read this
 
-- **Data and protocol:** the same 359 RCAEval RE2/RE3 cases, the same 23 log features as RootRank (`features.FEATURES`, cache `t2f3`), z-scored within each case. scikit-learn 1.9.1.
+- **Data and protocol:** the same 359 RCAEval RE2/RE3 cases, the same 23 log features as RootRank (`features.FEATURES`, cache `t2f3`), z-scored within each case. scikit-learn 1.10.0.
 - **Nothing is fitted across cases.** LOF (`novelty=False`) and Isolation Forest are fitted on the services of one incident and score those same services. The only label use is LOF's `n_neighbors`, chosen per fold on the training folds by AC@3 from [2, 3, 5, 8, 10, 15, 20, 30] (a grid fixed before the first run); the default k = 20 is shown too. Isolation Forest runs at scikit-learn defaults.
 - **Same folds, seeds and intervals as RootRank:** 5-fold CV holding out whole (system, root service) groups, 5 seeds (fold partition; Isolation Forest's seed), 95% cluster-bootstrap intervals over (system, root service) groups. LOF at k = 20 is deterministic (± 0).
 - **Duplicates:** 120 of 359 cases contain services with identical feature vectors (typically services that log nothing in the window). LOF's density is ill-defined for exact duplicates; scikit-learn's standard handling is kept, not patched.
@@ -13,7 +13,7 @@ How far do you get with no labels? Inside one incident, each service is scored b
 
 | Method | AC@1 | AC@3 | AC@5 |
 |---|---|---|---|
-| Random (5 seeds) | 2.4% ± 1.6 | 10.7% ± 4.8 | 26.7% ± 4.3 |
+| Chance (exact) | 6.6% | 19.8% | 33.0% |
 | First error | 7.2% (2-16) | 28.1% (16-41) | 48.2% (29-67) |
 | Most frequent error | 2.8% (1-6) | 25.3% (14-39) | 47.9% (29-67) |
 | ChronoLog-H (hand rules) | 7.8% (3-14) | 26.5% (14-40) | 47.6% (28-68) |
@@ -28,7 +28,7 @@ In 26 cases the faulty service writes no logs, so no log-based method can name i
 
 | Method | AC@1 | AC@3 | AC@5 |
 |---|---|---|---|
-| Random (5 seeds) | 2.6% ± 1.8 | 11.5% ± 5.1 | 28.8% ± 4.6 |
+| Chance (exact) | 7.1% | 21.3% | 35.5% |
 | First error | 7.8% (2-17) | 30.3% (17-46) | 52.0% (32-73) |
 | Most frequent error | 3.0% (1-6) | 27.3% (15-43) | 51.7% (31-72) |
 | ChronoLog-H (hand rules) | 8.4% (3-15) | 28.5% (15-43) | 51.4% (31-72) |
@@ -80,7 +80,7 @@ LOF (k chosen on training folds) is better on 54 cases (54 resource fault); Root
 | Case | Services | LOF rank | RootRank rank | Root service's most extreme features (z in its case) |
 |---|---|---|---|---|
 | `re2tt_ts-travel-service_socket_1` | 40 | 3.0 | 28.6 | `rank_t_first_spike` -1.9, `t_first_spike` -1.5, `rank_rate_ratio` -0.7 |
-| `re2tt_ts-order-service_mem_2` | 45 | 1.0 | 11.2 | `rank_pagerank` -4.6, `in_degree` +4.6, `pagerank` +4.6 |
+| `re2tt_ts-order-service_mem_2` | 45 | 1.0 | 11.2 | `in_degree` +4.6, `pagerank` +4.6, `rank_pagerank` -4.6 |
 | `re2tt_ts-order-service_loss_1` | 46 | 2.8 | 12.4 | `rank_rate_ratio` -1.2, `rank_t_first_spike` +0.6, `t_first_spike` +0.6 |
 | `re2ss_carts_socket_3` | 11 | 1.0 | 5.6 | `error_ratio` -3.1, `rate_ratio` -3.0, `rank_error_ratio` +2.4 |
 | `re2ss_carts_socket_2` | 11 | 2.0 | 6.4 | `error_ratio` -3.1, `rank_error_ratio` +2.4, `mentions` +2.1 |

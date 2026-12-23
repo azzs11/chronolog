@@ -49,13 +49,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 7,
-    "1": 10,
-    "2": 7,
-    "3": 8,
-    "4": 2
-   },
    "reachable": true,
    "root_service": "checkoutservice",
    "split": "test",
@@ -109,13 +102,6 @@
       "adservice"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 7,
-    "1": 10,
-    "2": 7,
-    "3": 8,
-    "4": 2
    },
    "reachable": true,
    "root_service": "checkoutservice",
@@ -171,13 +157,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 5,
-    "1": 6,
-    "2": 3,
-    "3": 10,
-    "4": 10
-   },
    "reachable": true,
    "root_service": "currencyservice",
    "split": "train",
@@ -231,13 +210,6 @@
       "adservice"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 5,
-    "1": 6,
-    "2": 3,
-    "3": 10,
-    "4": 10
    },
    "reachable": true,
    "root_service": "currencyservice",
@@ -293,13 +265,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 6,
-    "1": 8,
-    "2": 4,
-    "3": 6,
-    "4": 9
-   },
    "reachable": true,
    "root_service": "emailservice",
    "split": "train",
@@ -353,13 +318,6 @@
       "shippingservice"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 7,
-    "1": 4,
-    "2": 1,
-    "3": 7,
-    "4": 3
    },
    "reachable": true,
    "root_service": "productcatalogservice",
@@ -415,13 +373,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": null,
-    "1": null,
-    "2": null,
-    "3": null,
-    "4": null
-   },
    "reachable": false,
    "root_service": "productcatalogservice",
    "split": "train",
@@ -475,13 +426,6 @@
       "adservice"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 1,
-    "1": 4,
-    "2": 6,
-    "3": 7,
-    "4": 4
    },
    "reachable": true,
    "root_service": "recommendationservice",
@@ -537,13 +481,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 8,
-    "1": 7,
-    "2": 10,
-    "3": 4,
-    "4": 3
-   },
    "reachable": true,
    "root_service": "carts",
    "split": "train",
@@ -597,13 +534,6 @@
       "orders"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 9,
-    "1": 7,
-    "2": 11,
-    "3": 4,
-    "4": 5
    },
    "reachable": true,
    "root_service": "carts",
@@ -659,13 +589,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 8,
-    "1": 7,
-    "2": 10,
-    "3": 4,
-    "4": 3
-   },
    "reachable": true,
    "root_service": "carts",
    "split": "train",
@@ -719,13 +642,6 @@
       "payment"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 4,
-    "1": 11,
-    "2": 5,
-    "3": 8,
-    "4": 1
    },
    "reachable": true,
    "root_service": "catalogue",
@@ -781,13 +697,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 7,
-    "1": 10,
-    "2": 7,
-    "3": 8,
-    "4": 2
-   },
    "reachable": true,
    "root_service": "catalogue",
    "split": "train",
@@ -841,13 +750,6 @@
       "catalogue"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 8,
-    "1": 8,
-    "2": 4,
-    "3": 6,
-    "4": 10
    },
    "reachable": true,
    "root_service": "orders",
@@ -903,13 +805,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 4,
-    "1": 5,
-    "2": 1,
-    "3": 2,
-    "4": 7
-   },
    "reachable": true,
    "root_service": "payment",
    "split": "test",
@@ -963,13 +858,6 @@
       "orders"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 2,
-    "1": 10,
-    "2": 9,
-    "3": 10,
-    "4": 4
    },
    "reachable": true,
    "root_service": "user",
@@ -1025,13 +913,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 15,
-    "1": 5,
-    "2": 44,
-    "3": 6,
-    "4": 39
-   },
    "reachable": true,
    "root_service": "ts-auth-service",
    "split": "test",
@@ -1085,13 +966,6 @@
       "ts-route-service"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 15,
-    "1": 5,
-    "2": 44,
-    "3": 6,
-    "4": 39
    },
    "reachable": true,
    "root_service": "ts-auth-service",
@@ -1147,13 +1021,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 18,
-    "1": 13,
-    "2": 19,
-    "3": 24,
-    "4": 7
-   },
    "reachable": true,
    "root_service": "ts-order-service",
    "split": "train",
@@ -1207,13 +1074,6 @@
       "ts-ui-dashboard"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 18,
-    "1": 13,
-    "2": 19,
-    "3": 24,
-    "4": 7
    },
    "reachable": true,
    "root_service": "ts-order-service",
@@ -1269,13 +1129,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 5,
-    "1": 10,
-    "2": 7,
-    "3": 25,
-    "4": 23
-   },
    "reachable": true,
    "root_service": "ts-route-service",
    "split": "train",
@@ -1329,13 +1182,6 @@
       "ts-route-service"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 28,
-    "1": 9,
-    "2": 28,
-    "3": 36,
-    "4": 29
    },
    "reachable": true,
    "root_service": "ts-train-service",
@@ -1391,13 +1237,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 35,
-    "1": 23,
-    "2": 36,
-    "3": 11,
-    "4": 26
-   },
    "reachable": true,
    "root_service": "ts-travel-service",
    "split": "train",
@@ -1451,13 +1290,6 @@
       "ts-route-service"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 34,
-    "1": 23,
-    "2": 36,
-    "3": 21,
-    "4": 26
    },
    "reachable": true,
    "root_service": "ts-travel-service",
@@ -1513,13 +1345,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 8,
-    "1": 7,
-    "2": 10,
-    "3": 4,
-    "4": 3
-   },
    "reachable": true,
    "root_service": "adservice",
    "split": "train",
@@ -1573,13 +1398,6 @@
       "recommendationservice"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 8,
-    "1": 7,
-    "2": 10,
-    "3": 4,
-    "4": 3
    },
    "reachable": true,
    "root_service": "adservice",
@@ -1635,13 +1453,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 8,
-    "1": 7,
-    "2": 10,
-    "3": 4,
-    "4": 3
-   },
    "reachable": true,
    "root_service": "adservice",
    "split": "test",
@@ -1695,13 +1506,6 @@
       "adservice"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 3,
-    "1": 9,
-    "2": 9,
-    "3": 1,
-    "4": 8
    },
    "reachable": true,
    "root_service": "cartservice",
@@ -1757,13 +1561,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 6,
-    "1": 8,
-    "2": 4,
-    "3": 6,
-    "4": 9
-   },
    "reachable": true,
    "root_service": "emailservice",
    "split": "train",
@@ -1817,13 +1614,6 @@
       "orders"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 10,
-    "1": 3,
-    "2": 12,
-    "3": 4,
-    "4": 6
    },
    "reachable": true,
    "root_service": "carts",
@@ -1879,13 +1669,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 10,
-    "1": 3,
-    "2": 12,
-    "3": 4,
-    "4": 6
-   },
    "reachable": true,
    "root_service": "carts",
    "split": "train",
@@ -1939,13 +1722,6 @@
       "catalogue"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 6,
-    "1": 6,
-    "2": 3,
-    "3": 11,
-    "4": 11
    },
    "reachable": true,
    "root_service": "front-end",
@@ -2001,13 +1777,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 6,
-    "1": 6,
-    "2": 3,
-    "3": 11,
-    "4": 11
-   },
    "reachable": true,
    "root_service": "front-end",
    "split": "test",
@@ -2061,13 +1830,6 @@
       "carts"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 8,
-    "1": 8,
-    "2": 4,
-    "3": 6,
-    "4": 10
    },
    "reachable": true,
    "root_service": "orders",
@@ -2123,13 +1885,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 14,
-    "1": 5,
-    "2": 47,
-    "3": 20,
-    "4": 42
-   },
    "reachable": true,
    "root_service": "ts-auth-service",
    "split": "test",
@@ -2183,13 +1938,6 @@
       "ts-basic-service"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 14,
-    "1": 5,
-    "2": 46,
-    "3": 20,
-    "4": 41
    },
    "reachable": true,
    "root_service": "ts-auth-service",
@@ -2245,13 +1993,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 15,
-    "1": 5,
-    "2": 44,
-    "3": 6,
-    "4": 39
-   },
    "reachable": true,
    "root_service": "ts-auth-service",
    "split": "train",
@@ -2305,13 +2046,6 @@
       "ts-route-service"
      ]
     }
-   },
-   "random_ranks": {
-    "0": 29,
-    "1": 6,
-    "2": 4,
-    "3": 24,
-    "4": 38
    },
    "reachable": true,
    "root_service": "ts-route-service",
@@ -2367,13 +2101,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 2,
-    "1": 11,
-    "2": 2,
-    "3": 31,
-    "4": 34
-   },
    "reachable": true,
    "root_service": "ts-route-service",
    "split": "test",
@@ -2428,13 +2155,6 @@
      ]
     }
    },
-   "random_ranks": {
-    "0": 12,
-    "1": 13,
-    "2": 11,
-    "3": 47,
-    "4": 15
-   },
    "reachable": true,
    "root_service": "ts-route-service",
    "split": "train",
@@ -2456,18 +2176,10 @@
    5
   ],
   "methods": [
-   "random",
    "first_error",
    "most_frequent_error",
    "most_logs",
    "chronolog_h"
-  ],
-  "seeds": [
-   0,
-   1,
-   2,
-   3,
-   4
   ],
   "subset": "small",
   "test_percent": 30

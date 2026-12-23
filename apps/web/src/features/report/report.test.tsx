@@ -16,6 +16,10 @@ describe('grades', () => {
     const ours = REPORT_CARD.headline.find((r) => r.isOurs);
     const text = tockSummary();
     expect(text).toContain(pct(ours?.value ?? -1));
+    const best = Math.max(...REPORT_CARD.headline.filter((r) => r.kind === 'rule').map((r) => r.value));
+    expect(text).toContain(`The best simple rule, first error, manages ${pct(best)}.`);
+    const outlier = REPORT_CARD.headline.find((r) => r.kind === 'outlier');
+    expect(text).toContain(`no training at all gets ${pct(outlier?.value ?? -1)}.`);
     expect(text).toMatch(/My weakest subject is .+ faults: \d+\.\d%\./);
   });
 });
@@ -28,6 +32,12 @@ describe('ReportCardPage', () => {
     const rows = within(overall).getAllByRole('listitem');
     expect(rows).toHaveLength(REPORT_CARD.headline.length);
     for (const [i, row] of REPORT_CARD.headline.entries()) expect(rows[i]).toHaveTextContent(pct(row.value));
+  });
+
+  it('says next to the headline whether training beat an untrained outlier detector', () => {
+    render(<ReportCardPage />);
+    const overall = screen.getByRole('region', { name: 'Overall' });
+    expect(overall).toHaveTextContent(/untrained Isolation Forest: (RootRank is better|The forest is better|They cannot be told apart on these incidents)\./);
   });
 
   it('shows weak grades as well as strong ones', () => {

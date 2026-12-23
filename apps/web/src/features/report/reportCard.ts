@@ -6,13 +6,23 @@ export const REPORT_CARD = {
   "headline": [
     {
       "name": "RootRank",
+      "kind": "ours",
       "value": 0.526462,
       "low": 0.425845,
       "high": 0.612181,
       "isOurs": true
     },
     {
+      "name": "Isolation Forest (no training)",
+      "kind": "outlier",
+      "value": 0.510864,
+      "low": 0.393129,
+      "high": 0.63454,
+      "isOurs": false
+    },
+    {
       "name": "First error",
+      "kind": "rule",
       "value": 0.281337,
       "low": 0.161125,
       "high": 0.413417,
@@ -20,6 +30,7 @@ export const REPORT_CARD = {
     },
     {
       "name": "Most frequent error",
+      "kind": "rule",
       "value": 0.253482,
       "low": 0.139523,
       "high": 0.390012,
@@ -27,14 +38,16 @@ export const REPORT_CARD = {
     },
     {
       "name": "ChronoLog-H (old hand rules)",
+      "kind": "rule",
       "value": 0.264624,
       "low": 0.135508,
       "high": 0.400548,
       "isOurs": false
     },
     {
-      "name": "Random guess",
-      "value": 0.106964,
+      "name": "Chance",
+      "kind": "chance",
+      "value": 0.197811,
       "low": null,
       "high": null,
       "isOurs": false
@@ -229,6 +242,18 @@ export const REPORT_CARD = {
     }
   ],
   "anomalyDataset": "Loghub HDFS and BGL (first 2M lines each), later half of each log",
+  "rootrankMinusOutlier": {
+    "ac1": {
+      "value": 0.094708,
+      "low": -0.049848,
+      "high": 0.223792
+    },
+    "ac3": {
+      "value": 0.015599,
+      "low": -0.064314,
+      "high": 0.082172
+    }
+  },
   "faces": {
     "ac1": {
       "value": 0.262277,
@@ -267,6 +292,7 @@ export const REPORT_CARD = {
     "breakdown": "bench/results/RESULTS-ablation.md",
     "robustness": "bench/results/RESULTS-robustness.md",
     "anomaly": "bench/results/RESULTS-anomaly-v2.md",
+    "outlier": "bench/results/RESULTS-unsupervised.md",
     "faces": "bench/results/RESULTS-moods.md",
     "stories": "bench/results/RESULTS-stories.md"
   }

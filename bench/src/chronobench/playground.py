@@ -68,6 +68,6 @@ def render_playground_report(result: dict) -> str:
             "writes errors) are found every time when ChronoLog is told when the fault began. A crash is sometimes missed when "
             "it has to estimate the start, because a brief outage can pull the estimate off.",
             "- Faults that show up only in other services' logs (network delay, packet loss) are close to chance at "
-            "top-1, though the true service usually stays in the top 3. The same pattern appears on real incidents.",
+            "top-1, though the true service usually stays in the top 3. The same pattern appears on the benchmark.",
         ]
     )
